@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en" data-theme="neon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gitropolis: watch your git history grow into a city</title>
+<meta name="description" content="A terminal app that plays any git repo as an animated city. Folders become towers, files become windows, and authors fly in as drones. No dependencies, nothing leaves your machine.">
+<link rel="canonical" href="https://gitropolis.thehardik.in/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="gitropolis: watch your git history grow into a city">
+<meta property="og:description" content="A terminal app that plays any git repo as an animated city.">
+<meta property="og:url" content="https://gitropolis.thehardik.in/">
+<meta property="og:image" content="https://gitropolis.thehardik.in/site/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0a20">
+<link rel="icon" href="site/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="site/fonts/pixelify.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<section id="city" class="stage" aria-label="Live demo">
+  <div class="sky">
+    <canvas id="screen" tabindex="0" role="img" aria-label="Animated city built from the git history of Express, a public JavaScript project. Click a tower, or press left and right, to see who built it."></canvas>
+    <div id="labels" aria-hidden="true"></div>
+    <header class="top">
+      <a class="mark" href="#city">gitropolis</a>
+      <nav aria-label="Page">
+        <a href="#modes">Ways to play</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/hardik-143/gitropolis">GitHub</a>
+      </nav>
+    </header>
+    <div class="intro">
+      <h1>Watch your git history grow into a city.</h1>
+      <p>Folders rise as towers, files light up as windows, and the people who wrote the code fly in to build it. In your terminal, from any repo.</p>
+      <div class="cmd"><code>npx github:hardik-143/gitropolis</code><button type="button" data-copy>Copy</button></div>
+      <p class="fine">Needs Node 22 and git. It only reads your history, and nothing leaves your machine.</p>
+    </div>
+    <aside id="dossier" aria-live="polite" hidden></aside>
+  </div>
+
+  <div class="deck">
+    <div class="now">
+      <button id="play" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M3 2h4v12H3zM9 2h4v12H9z"/><path class="i-play" d="M4 2h2v1h2v1h2v1h2v2h2v2h-2v2h-2v1H8v1H6v1H4z"/></svg></button>
+      <p class="chapter"><b id="title">Express</b><span id="sub">A public JavaScript project, commit by commit</span></p>
+      <p class="commit" id="commit"></p>
+    </div>
+    <div class="scrub"><canvas id="bars" aria-hidden="true"></canvas><input id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Position in the story"></div>
+    <div class="tools">
+      <p id="stats">This is the real program, playing the history of Express.</p>
+      <p id="hint">Click a tower to see who built it</p>
+      <button id="risk" type="button" aria-pressed="false">Risk view</button>
+      <fieldset class="themes">
+        <legend>Theme</legend>
+        <label><input type="radio" name="theme" value="neon" checked><i></i><span>Neon</span></label>
+        <label><input type="radio" name="theme" value="cyberpunk"><i></i><span>Cyberpunk</span></label>
+        <label><input type="radio" name="theme" value="day"><i></i><span>Day</span></label>
+        <label><input type="radio" name="theme" value="gameboy"><i></i><span>Game Boy</span></label>
+        <label><input type="radio" name="theme" value="diwali"><i></i><span>Diwali</span></label>
+      </fieldset>
+    </div>
+  </div>
+</section>
+
+<main id="main">
+  <section class="read" aria-labelledby="h-read">
+    <canvas id="lab" role="img" aria-label="Close-up of the city showing the effect you picked"></canvas>
+    <div>
+      <h2 id="h-read">How to read the city</h2>
+      <p class="lead">Nothing here is decoration. Pick one and watch it happen.</p>
+      <div class="signs" role="group" aria-label="What to show">
+        <button type="button" data-mode="tower" aria-pressed="false"><b>Tower</b><span>A folder. More lines of code, more floors.</span></button>
+        <button type="button" data-mode="window" aria-pressed="false"><b>Window</b><span>A file. It lights up when someone edits it.</span></button>
+        <button type="button" data-mode="drone" aria-pressed="false"><b>Drone</b><span>A person, beaming their commit onto a tower.</span></button>
+        <button type="button" data-mode="revert" aria-pressed="true"><b>Lightning</b><span>Someone reverted a commit.</span></button>
+        <button type="button" data-mode="boom" aria-pressed="false"><b>Explosion</b><span>A big deletion. The tower shrinks after it.</span></button>
+        <button type="button" data-mode="rain" aria-pressed="false"><b>Rain</b><span>Bug fixes are piling up that week.</span></button>
+        <button type="button" data-mode="vines" aria-pressed="false"><b>Vines</b><span>Nobody has touched this folder for a year.</span></button>
+        <button type="button" data-mode="snow" aria-pressed="false"><b>Snow</b><span>It is December.</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" aria-labelledby="h-story">
+    <div class="wrap">
+      <h2 id="h-story">Every repo gets its own story</h2>
+      <p class="lead">The history is cut into chapters, each named after the most unusual thing that happened in it. There are 32 rules and 137 titles, and no AI: the same repo always tells the same story. This is the one it found in Express. Pick a chapter to play it.</p>
+    </div>
+    <ol id="chapters"></ol>
+  </section>
+
+  <section id="modes" class="wrap" aria-labelledby="h-modes">
+    <h2 id="h-modes">Ways to play</h2>
+    <div class="modes">
+      <article><img src="site/img/explore.png" alt="Paused city with a panel listing who built the test folder and its biggest files" width="960" height="544" loading="lazy"><h3>Explore a tower</h3><p>Pause and see who built each folder, when it last changed, and its biggest files.</p><div class="cmd"><code>gitropolis</code><button type="button" data-copy>Copy</button></div></article>
+      <article><img src="site/img/many.png" alt="One city where each district is a different repo" width="960" height="544" loading="lazy"><h3>Your whole year</h3><p>Point it at a folder of repos. Each one becomes a district, showing only your commits.</p><div class="cmd"><code>gitropolis ~/code --author me --year 2026</code><button type="button" data-copy>Copy</button></div></article>
+      <article><img src="site/img/versus.png" alt="Koa and Express growing side by side in the cyberpunk theme" width="968" height="544" loading="lazy"><h3>Race two repos</h3><p>Both start from day one, side by side, with a scoreboard at the end.</p><div class="cmd"><code>gitropolis ./koa --versus ./express</code><button type="button" data-copy>Copy</button></div></article>
+      <article><img src="site/img/risk.png" alt="City where towers changed by only one person glow red" width="960" height="544" loading="lazy"><h3>Find the risky parts</h3><p>Red towers have only ever been changed by one person. Amber means one person did 80% or more.</p><div class="cmd"><code>gitropolis --risk</code><button type="button" data-copy>Copy</button></div></article>
+      <article><img src="site/img/live.png" alt="Live view in the Diwali theme with a new commit arriving" width="960" height="544" loading="lazy"><h3>Leave it running</h3><p>Keep it on a spare screen. New commits fly in as they land on your machine.</p><div class="cmd"><code>gitropolis --live --theme diwali</code><button type="button" data-copy>Copy</button></div></article>
+      <article><img src="site/img/poster.png" alt="Poster of the finished Express city" width="1600" height="912" loading="lazy"><h3>Save and share</h3><p>Export a 4K poster, a GIF, or an MP4 with its own soundtrack. Add <code>--private</code> to hide every name.</p><div class="cmd"><code>gitropolis --poster city.png</code><button type="button" data-copy>Copy</button></div></article>
+    </div>
+  </section>
+
+  <section id="install" class="install" aria-labelledby="h-install">
+    <div class="wrap">
+      <div>
+        <h2 id="h-install">Install</h2>
+        <ol>
+          <li>
+            <h3>Check your setup</h3>
+            <p>You need Node 22 or newer, git, and a terminal with full colour: Ghostty, iTerm2, Kitty, WezTerm or Windows Terminal.</p>
+            <div class="cmd"><code>node --version &amp;&amp; git --version</code><button type="button" data-copy>Copy</button></div>
+          </li>
+          <li>
+            <h3>Try it on a repo</h3>
+            <p>This runs it once without installing anything permanently.</p>
+            <div class="cmd"><code>npx github:hardik-143/gitropolis ~/code/my-repo</code><button type="button" data-copy>Copy</button></div>
+          </li>
+          <li>
+            <h3>Keep it</h3>
+            <p>Clone it and link the command, then type <code>gitropolis</code> in any repo.</p>
+            <div class="cmd"><code>git clone https://github.com/hardik-143/gitropolis.git
+cd gitropolis &amp;&amp; npm link</code><button type="button" data-copy>Copy</button></div>
+          </li>
+        </ol>
+        <p class="fine">Saving videos also needs ffmpeg. On a Mac: <code>brew install ffmpeg</code>.</p>
+      </div>
+      <div>
+        <h2>Keys</h2>
+        <table>
+          <tbody>
+            <tr><th scope="row"><kbd>Space</kbd></th><td>Pause, then walk between towers with <kbd>←</kbd> <kbd>→</kbd></td></tr>
+            <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td>Previous or next chapter</td></tr>
+            <tr><th scope="row"><kbd>↑</kbd> <kbd>↓</kbd></th><td>Faster or slower</td></tr>
+            <tr><th scope="row"><kbd>T</kbd></th><td>Change theme</td></tr>
+            <tr><th scope="row"><kbd>V</kbd></th><td>Risk view</td></tr>
+            <tr><th scope="row"><kbd>E</kbd></th><td>Skip to the recap</td></tr>
+            <tr><th scope="row"><kbd>R</kbd></th><td>Start again</td></tr>
+            <tr><th scope="row"><kbd>Q</kbd></th><td>Quit</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="h-built">
+    <h2 id="h-built">How it is built</h2>
+    <div class="notes">
+      <div><h3>Pixels made of text</h3><p>Each character cell is a half block with its own top and bottom colour, which doubles the vertical resolution. Lighting, glow, weather and the water reflection are computed per pixel, 30 times a second. Only cells that changed are sent.</p></div>
+      <div><h3>Numbers you can check</h3><p>Adding up diffs overcounts when parallel branches repeat a change. So the last edit to each file is set to its true size, and the finished city matches git line for line.</p></div>
+      <div><h3>Careful with other people’s text</h3><p>Commit messages can contain terminal escape codes. Everything read from a repo is stripped to plain characters before it reaches your screen, and a test proves it.</p></div>
+      <div><h3>One engine, three outputs</h3><p>The code that draws your terminal also renders the videos and the demo on this page. It is plain JavaScript with no npm dependencies. Even the music is computed, note by note.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Made by <a href="https://thehardik.in/">Hardik Desai</a>. Open source under the <a href="https://github.com/hardik-143/gitropolis/blob/main/LICENSE">MIT licence</a>.</p>
+  <p>The demo uses the public history of <a href="https://github.com/expressjs/express">Express</a>, <a href="https://github.com/koajs/koa">Koa</a> and other expressjs repos. They are not affiliated with this project.</p>
+</footer>
+<script type="module" src="site/site.js"></script>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5947fe3beaf14e3f8949185945523e04"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

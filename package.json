@@ -1,0 +1,15 @@
+{
+  "name": "gitropolis",
+  "version": "1.0.0",
+  "description": "Watch a git repo's history grow into an animated city, in your terminal",
+  "type": "module",
+  "bin": { "gitropolis": "gitropolis.mjs" },
+  "files": ["gitropolis.mjs", "src"],
+  "scripts": { "test": "node test.mjs" },
+  "engines": { "node": ">=22" },
+  "keywords": ["git", "terminal", "cli", "visualization", "pixel-art", "animation"],
+  "author": "Hardik Desai (https://thehardik.in)",
+  "homepage": "https://gitropolis.thehardik.in/",
+  "repository": { "type": "git", "url": "git+https://github.com/hardik-143/gitropolis.git" },
+  "license": "MIT"
+}
